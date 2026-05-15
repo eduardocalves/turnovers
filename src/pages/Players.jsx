@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import useStore from '../store/useStore'
 import PlayerCard from '../components/PlayerCard'
 import PlayerForm from '../components/PlayerForm'
@@ -6,11 +6,12 @@ import TeamPreviewModal from '../components/TeamPreviewModal'
 import { divideTeams } from '../utils/divideTeams'
 
 export default function Players() {
-  const { players, games, addPlayer, updatePlayer, deletePlayer, togglePlayerSelection, deselectAllPlayers, addGame } = useStore()
+  const { players, games, addPlayer, updatePlayer, deletePlayer, togglePlayerSelection, deselectAllPlayers, addGame, importData } = useStore()
   const [showForm, setShowForm] = useState(false)
   const [editPlayer, setEditPlayer] = useState(null)
   const [preview, setPreview] = useState(null)
   const [attempt, setAttempt] = useState(0)
+  const importRef = useRef()
 
   const sortedPlayers = [...players].sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'))
   const selected = players.filter((p) => p.selectedForWeek)
@@ -32,6 +33,36 @@ export default function Players() {
 
   function handleDelete(id) {
     if (confirm('Excluir jogador?')) deletePlayer(id)
+  }
+
+  function handleExport() {
+    const data = JSON.stringify({ players, games }, null, 2)
+    const blob = new Blob([data], { type: 'application/json' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = 'turnovers-backup.json'
+    a.click()
+    URL.revokeObjectURL(url)
+  }
+
+  function handleImport(e) {
+    const file = e.target.files[0]
+    if (!file) return
+    const reader = new FileReader()
+    reader.onload = (ev) => {
+      try {
+        const { players, games } = JSON.parse(ev.target.result)
+        if (!Array.isArray(players) || !Array.isArray(games)) throw new Error()
+        if (confirm(`Importar ${players.length} jogadores e ${games.length} partidas? Os dados atuais serão substituídos.`)) {
+          importData(players, games)
+        }
+      } catch {
+        alert('Arquivo inválido.')
+      }
+      e.target.value = ''
+    }
+    reader.readAsText(file)
   }
 
   function handleDivide() {
@@ -74,6 +105,19 @@ export default function Players() {
           </p>
         </div>
         <div className="flex gap-3">
+          <button
+            onClick={handleExport}
+            className="px-5 py-2.5 rounded-full border border-black/20 text-secondary text-sm font-semibold hover:bg-black/5 transition-colors"
+          >
+            Exportar
+          </button>
+          <button
+            onClick={() => importRef.current?.click()}
+            className="px-5 py-2.5 rounded-full border border-black/20 text-secondary text-sm font-semibold hover:bg-black/5 transition-colors"
+          >
+            Importar
+          </button>
+          <input ref={importRef} type="file" accept=".json" onChange={handleImport} className="hidden" />
           {selected.length > 0 && (
             <button
               onClick={deselectAllPlayers}

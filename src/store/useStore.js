@@ -65,6 +65,12 @@ const useStore = create((set, get) => ({
     saveGames(games)
   },
 
+  importData: (players, games) => {
+    set({ players, games })
+    savePlayers(players)
+    saveGames(games)
+  },
+
   getWinsPerPlayer: () => {
     const { games, players } = get()
     const winsMap = {}
