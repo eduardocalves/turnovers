@@ -108,6 +108,18 @@ export function saveGames(games) {
     localStorage.setItem(KEYS.GAMES, JSON.stringify(games))
   } catch (e) {
     if (e.name === 'QuotaExceededError') {
+      // Free space by stripping matchEvents from finished games, then retry
+      if (freeUpSpace()) {
+        try {
+          // freeUpSpace already rewrote bball_games without matchEvents,
+          // so merge the in-memory games (which may have the new data) on top
+          localStorage.removeItem(KEYS.GAMES)
+          localStorage.setItem(KEYS.GAMES, JSON.stringify(
+            games.map((g) => g.winner != null ? { ...g, matchEvents: [] } : g)
+          ))
+          return
+        } catch {}
+      }
       alert('Armazenamento cheio. Tente remover fotos de alguns jogadores.')
     }
   }
