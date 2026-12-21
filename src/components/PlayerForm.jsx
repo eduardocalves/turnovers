@@ -26,14 +26,14 @@ export default function PlayerForm({ initial, onSave, onClose }) {
     const img = new Image()
     const url = URL.createObjectURL(file)
     img.onload = () => {
-      const MAX = 256
+      const MAX = 128
       const scale = Math.min(MAX / img.width, MAX / img.height, 1)
       const canvas = document.createElement('canvas')
       canvas.width = Math.round(img.width * scale)
       canvas.height = Math.round(img.height * scale)
       canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height)
       URL.revokeObjectURL(url)
-      set('photo', canvas.toDataURL('image/jpeg', 0.75))
+      set('photo', canvas.toDataURL('image/jpeg', 0.65))
     }
     img.src = url
   }

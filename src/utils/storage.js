@@ -21,9 +21,40 @@ export function savePlayers(players) {
   }
 }
 
+// Removes photo fields accidentally stored in matchStats by older app versions
+function stripPhotosFromMatchStats(games) {
+  let dirty = false
+  const result = games.map((game) => {
+    if (!game.matchStats) return game
+    let gameDirty = false
+    const cleanedStats = {}
+    for (const [id, stats] of Object.entries(game.matchStats)) {
+      if (stats && stats.photo) {
+        const { photo: _p, ...rest } = stats
+        cleanedStats[id] = rest
+        gameDirty = true
+      } else {
+        cleanedStats[id] = stats
+      }
+    }
+    if (!gameDirty) return game
+    dirty = true
+    return { ...game, matchStats: cleanedStats }
+  })
+  if (dirty) {
+    try {
+      localStorage.setItem(KEYS.GAMES, JSON.stringify(result))
+    } catch {
+      // best-effort; full save happens on next write
+    }
+  }
+  return result
+}
+
 export function getGames() {
   try {
-    return JSON.parse(localStorage.getItem(KEYS.GAMES) || '[]')
+    const games = JSON.parse(localStorage.getItem(KEYS.GAMES) || '[]')
+    return stripPhotosFromMatchStats(games)
   } catch {
     return []
   }

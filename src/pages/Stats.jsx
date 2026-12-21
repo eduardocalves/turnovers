@@ -1,7 +1,7 @@
+import { useState, useMemo } from 'react'
 import useStore from '../store/useStore'
 
-const TRAIT_KEYS = ['isTall', 'isRunner', 'isGritty', 'isShooter', 'isBallHog', 'isOther']
-const TRAIT_ICONS = { isTall: '📏', isRunner: '⚡', isGritty: '🔥', isShooter: '🎯', isBallHog: '😤', isOther: '😅' }
+const CURRENT_YEAR = new Date().getFullYear()
 
 function HighlightCard({ label, player, value, sub, accent = false }) {
   if (!player) return (
@@ -31,10 +31,7 @@ function HighlightCard({ label, player, value, sub, accent = false }) {
   )
 }
 
-export default function Stats() {
-  const { players, games } = useStore()
-
-  // Build per-player stats
+function buildStats(players, games) {
   const statsMap = {}
   players.forEach((p) => {
     statsMap[p.id] = { played: 0, decisive: 0, wins: 0, losses: 0 }
@@ -54,29 +51,50 @@ export default function Stats() {
     })
   })
 
-  // win rate only over decisive games (games with a recorded winner)
-  const ranked = [...players]
-    .map((p) => {
-      const s = statsMap[p.id] || { played: 0, decisive: 0, wins: 0, losses: 0 }
-      const winRate = s.decisive > 0 ? s.wins / s.decisive : 0
-      return { ...p, ...s, winRate }
-    })
-    .sort((a, b) => b.wins - a.wins || b.winRate - a.winRate || b.rating - a.rating)
+  return statsMap
+}
+
+export default function Stats() {
+  const { players, games } = useStore()
+
+  const availableYears = useMemo(() => {
+    const years = [...new Set(games.map((g) => new Date(g.date).getFullYear()))]
+    if (!years.includes(CURRENT_YEAR)) years.push(CURRENT_YEAR)
+    return years.sort((a, b) => b - a)
+  }, [games])
+
+  const [selectedYear, setSelectedYear] = useState(CURRENT_YEAR)
+
+  const filteredGames = useMemo(
+    () => games.filter((g) => new Date(g.date).getFullYear() === selectedYear),
+    [games, selectedYear]
+  )
+
+  const statsMap = useMemo(() => buildStats(players, filteredGames), [players, filteredGames])
+
+  const ranked = useMemo(() => {
+    return [...players]
+      .map((p) => {
+        const s = statsMap[p.id] || { played: 0, decisive: 0, wins: 0, losses: 0 }
+        const winRate = s.decisive > 0 ? s.wins / s.decisive : 0
+        return { ...p, ...s, winRate }
+      })
+      .sort((a, b) => b.wins - a.wins || b.winRate - a.winRate || b.rating - a.rating)
+  }, [players, statsMap])
 
   const maxWins = ranked[0]?.wins || 1
-
   const withDecisive = ranked.filter((p) => p.decisive > 0)
   const withPlayed = ranked.filter((p) => p.played > 0)
 
-  const mostWins    = withPlayed[0] ?? null
-  const mostPlayed  = [...withPlayed].sort((a, b) => b.played - a.played)[0] ?? null
-  const bestWinRate = withDecisive.length > 0
+  const mostWins     = withPlayed[0] ?? null
+  const mostPlayed   = [...withPlayed].sort((a, b) => b.played - a.played)[0] ?? null
+  const bestWinRate  = withDecisive.length > 0
     ? [...withDecisive].sort((a, b) => b.winRate - a.winRate || b.wins - a.wins)[0]
     : null
-  const leastWins   = withPlayed.length > 0
+  const leastWins    = withPlayed.length > 0
     ? [...withPlayed].sort((a, b) => a.wins - b.wins || a.winRate - b.winRate)[0]
     : null
-  const leastPlayed = withPlayed.length > 0
+  const leastPlayed  = withPlayed.length > 0
     ? [...withPlayed].sort((a, b) => a.played - b.played)[0]
     : null
   const worstWinRate = withDecisive.length > 0
@@ -85,9 +103,31 @@ export default function Stats() {
 
   return (
     <div>
-      <div className="mb-8">
+      <div className="mb-6">
         <h1 className="text-3xl font-black">Estatísticas</h1>
         <p className="text-secondary mt-1">Ranking individual baseado no histórico de partidas</p>
+      </div>
+
+      {/* Year selector */}
+      <div className="flex items-center gap-2 mb-8 flex-wrap">
+        {availableYears.map((year) => (
+          <button
+            key={year}
+            onClick={() => setSelectedYear(year)}
+            className={`px-5 py-2 rounded-full text-sm font-black transition-all border ${
+              selectedYear === year
+                ? 'bg-accent text-primary border-accent'
+                : 'bg-card text-white/50 border-card-border hover:text-white hover:border-white/20'
+            }`}
+          >
+            {year}
+            {year === CURRENT_YEAR && (
+              <span className={`ml-1.5 text-[10px] font-bold uppercase ${selectedYear === year ? 'text-primary/60' : 'text-accent/70'}`}>
+                atual
+              </span>
+            )}
+          </button>
+        ))}
       </div>
 
       {players.length === 0 && (
@@ -98,12 +138,20 @@ export default function Stats() {
         </div>
       )}
 
+      {players.length > 0 && filteredGames.length === 0 && (
+        <div className="text-center py-24 text-secondary">
+          <div className="text-6xl mb-4">📅</div>
+          <p className="text-xl font-semibold mb-2">Nenhuma partida em {selectedYear}</p>
+          <p className="text-sm">Selecione outro ano ou registre partidas para ver as estatísticas</p>
+        </div>
+      )}
+
       {/* Summary counters */}
-      {games.length > 0 && (
+      {filteredGames.length > 0 && (
         <div className="grid grid-cols-3 gap-4 mb-8">
           <div className="bg-card rounded-2xl p-5 ring-1 ring-card-border">
             <p className="text-white/40 text-xs uppercase tracking-wide mb-1">Partidas</p>
-            <p className="text-white font-black text-3xl">{games.length}</p>
+            <p className="text-white font-black text-3xl">{filteredGames.length}</p>
           </div>
           <div className="bg-card rounded-2xl p-5 ring-1 ring-card-border">
             <p className="text-white/40 text-xs uppercase tracking-wide mb-1">Jogadores</p>
@@ -111,13 +159,13 @@ export default function Stats() {
           </div>
           <div className="bg-card rounded-2xl p-5 ring-1 ring-card-border">
             <p className="text-white/40 text-xs uppercase tracking-wide mb-1">Com vencedor</p>
-            <p className="text-white font-black text-3xl">{games.filter((g) => g.winner).length}</p>
+            <p className="text-white font-black text-3xl">{filteredGames.filter((g) => g.winner).length}</p>
           </div>
         </div>
       )}
 
       {/* Highlights */}
-      {games.length > 0 && (
+      {filteredGames.length > 0 && (
         <div className="mb-8">
           <h2 className="text-sm font-bold text-secondary uppercase tracking-wide mb-3">Destaques</h2>
           <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
@@ -164,7 +212,7 @@ export default function Stats() {
       )}
 
       {/* Full ranking */}
-      {ranked.length > 0 && (
+      {filteredGames.length > 0 && ranked.length > 0 && (
         <>
           <h2 className="text-sm font-bold text-secondary uppercase tracking-wide mb-3">Ranking completo</h2>
           <div className="space-y-3">

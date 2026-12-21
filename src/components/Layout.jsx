@@ -5,6 +5,7 @@ const NAV = [
   { to: '/history', label: 'Histórico', icon: '📋' },
   { to: '/stats', label: 'Estatísticas', icon: '🏆' },
   { to: '/alerts', label: 'Alertas', icon: '🔔' },
+  { to: '/scoreboard', label: 'Placar', icon: '🎯' },
 ]
 
 export default function Layout({ children }) {
