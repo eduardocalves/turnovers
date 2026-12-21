@@ -30,12 +30,12 @@ function Avatar({ player, isA }) {
       <img
         src={player.photo}
         alt={player.name}
-        className={`w-10 h-10 rounded-full object-cover border-2 shrink-0 ${bc}`}
+        className={`w-14 h-14 rounded-full object-cover border-2 shrink-0 ${bc}`}
       />
     )
   }
   return (
-    <div className={`w-10 h-10 rounded-full border-2 flex items-center justify-center font-black text-sm shrink-0 ${bc}`}>
+    <div className={`w-14 h-14 rounded-full border-2 flex items-center justify-center font-black text-base shrink-0 ${bc}`}>
       {initials(player.name)}
     </div>
   )
@@ -44,15 +44,15 @@ function Avatar({ player, isA }) {
 function PlayerCard({ player, team, pts, onScore }) {
   const isA = team === 'A'
   return (
-    <div className={`flex items-center gap-2 px-2 py-1 rounded-xl border ${
+    <div className={`flex items-center gap-2.5 px-3 h-full rounded-xl border ${
       isA ? 'bg-slate-800/80 border-amber-500/30' : 'bg-slate-800/80 border-sky-500/30'
     }`}>
       <Avatar player={player} isA={isA} />
-      <div className="flex-1 min-w-0 font-extrabold text-sm text-white truncate" title={player.name}>
+      <div className="flex-1 min-w-0 font-black text-base text-white truncate" title={player.name}>
         {shortName(player.name)}
       </div>
       <div
-        className={`h-10 px-2 rounded-lg text-lg font-black shrink-0 min-w-[44px] flex items-center justify-center ${
+        className={`h-12 px-2 rounded-lg text-xl font-black shrink-0 min-w-[52px] flex items-center justify-center ${
           pts > 0
             ? isA ? 'bg-amber-400 text-slate-950' : 'bg-sky-400 text-slate-950'
             : 'bg-slate-950 text-slate-400 border border-slate-700'
@@ -61,26 +61,26 @@ function PlayerCard({ player, team, pts, onScore }) {
       >
         {pts}
       </div>
-      <div className="flex items-center gap-1 shrink-0">
+      <div className="flex items-center gap-1.5 shrink-0">
         <button
           onClick={() => onScore(2)}
-          className={`w-14 h-12 rounded-xl font-black text-lg active:scale-95 transition-transform ${
+          className={`w-16 h-14 rounded-xl font-black text-xl active:scale-95 transition-transform ${
             isA ? 'bg-amber-400 hover:bg-amber-300 text-slate-950' : 'bg-sky-400 hover:bg-sky-300 text-slate-950'
           }`}
         >+2</button>
         <button
           onClick={() => onScore(3)}
-          className={`w-14 h-12 rounded-xl font-black text-lg text-white active:scale-95 transition-transform ${
+          className={`w-16 h-14 rounded-xl font-black text-xl text-white active:scale-95 transition-transform ${
             isA ? 'bg-orange-600 hover:bg-orange-500' : 'bg-blue-600 hover:bg-blue-500'
           }`}
         >+3</button>
         <button
           onClick={() => onScore(-2)}
-          className="w-12 h-12 rounded-xl font-extrabold text-sm bg-slate-950/85 hover:bg-rose-900/80 text-rose-300 border border-rose-500/35 active:scale-95 transition-transform"
+          className="w-14 h-14 rounded-xl font-extrabold text-base bg-slate-950/85 hover:bg-rose-900/80 text-rose-300 border border-rose-500/35 active:scale-95 transition-transform"
         >-2</button>
         <button
           onClick={() => onScore(-3)}
-          className="w-12 h-12 rounded-xl font-extrabold text-sm bg-slate-950/85 hover:bg-rose-900/80 text-rose-300 border border-rose-500/35 active:scale-95 transition-transform"
+          className="w-14 h-14 rounded-xl font-extrabold text-base bg-slate-950/85 hover:bg-rose-900/80 text-rose-300 border border-rose-500/35 active:scale-95 transition-transform"
         >-3</button>
       </div>
     </div>
@@ -479,15 +479,15 @@ export default function Scoreboard() {
 
           {/* Team A */}
           <div className="flex flex-col items-start">
-            <div className="flex items-center gap-2 mb-0.5">
-              <span className="w-3 h-3 rounded-full bg-amber-400 shadow-[0_0_10px_#f59e0b]" />
-              <span className="text-xl font-black uppercase tracking-widest text-amber-300/90">COLETE</span>
+            <div className="flex items-center gap-2 mb-1">
+              <span className="w-4 h-4 rounded-full bg-amber-400 shadow-[0_0_12px_#f59e0b]" />
+              <span className="text-2xl font-black uppercase tracking-widest text-amber-300/90">COLETE</span>
             </div>
             <div
               key={animA}
-              className="font-black text-amber-400 drop-shadow-[0_4px_24px_rgba(245,158,11,0.55)] score-pop leading-none"
+              className="font-black text-amber-400 drop-shadow-[0_4px_28px_rgba(245,158,11,0.6)] score-pop leading-none"
               style={{
-                fontSize: 'clamp(4rem,12vw,11rem)',
+                fontSize: 'clamp(5rem,15vw,14rem)',
                 letterSpacing: '-0.04em',
                 fontVariantNumeric: 'tabular-nums',
               }}
@@ -497,19 +497,19 @@ export default function Scoreboard() {
           </div>
 
           {/* VS divider */}
-          <div className="text-slate-700 font-black text-3xl pb-2 select-none">VS</div>
+          <div className="text-slate-700 font-black text-4xl pb-3 select-none">VS</div>
 
           {/* Team B */}
           <div className="flex flex-col items-end">
-            <div className="flex items-center gap-2 mb-0.5">
-              <span className="text-xl font-black uppercase tracking-widest text-sky-300/90">SEM COLETE</span>
-              <span className="w-3 h-3 rounded-full bg-sky-400 shadow-[0_0_10px_#38bdf8]" />
+            <div className="flex items-center gap-2 mb-1">
+              <span className="text-2xl font-black uppercase tracking-widest text-sky-300/90">SEM COLETE</span>
+              <span className="w-4 h-4 rounded-full bg-sky-400 shadow-[0_0_12px_#38bdf8]" />
             </div>
             <div
               key={animB}
-              className="font-black text-sky-400 drop-shadow-[0_4px_24px_rgba(56,189,248,0.55)] score-pop leading-none"
+              className="font-black text-sky-400 drop-shadow-[0_4px_28px_rgba(56,189,248,0.6)] score-pop leading-none"
               style={{
-                fontSize: 'clamp(4rem,12vw,11rem)',
+                fontSize: 'clamp(5rem,15vw,14rem)',
                 letterSpacing: '-0.04em',
                 fontVariantNumeric: 'tabular-nums',
               }}
@@ -524,19 +524,19 @@ export default function Scoreboard() {
         <div className="flex items-center justify-center gap-4 px-4 py-2 border-t border-slate-800/60">
 
           {/* Game clock */}
-          <div className="flex items-center gap-2 bg-slate-900/90 border border-slate-700/80 rounded-xl px-3 py-1.5">
-            <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 shrink-0">JOGO</span>
+          <div className="flex items-center gap-3 bg-slate-900/90 border border-slate-700/80 rounded-2xl px-5 py-3">
+            <span className="text-xs font-black uppercase tracking-wider text-slate-400 shrink-0">JOGO</span>
             <button
               onClick={() => { setClockInput(String(Math.max(1, Math.round(gameSecsRef.current / 60)))); setShowEditClock(true) }}
-              className="text-2xl font-black text-white hover:text-sky-300 transition-colors leading-none"
+              className="text-4xl font-black text-white hover:text-sky-300 transition-colors leading-none"
               style={{ fontVariantNumeric: 'tabular-nums' }}
             >
               {fmt(gameSecs)}
             </button>
-            <div className="flex gap-1">
+            <div className="flex gap-1.5">
               <button
                 onClick={toggleGameClock}
-                className={`px-2 py-1.5 rounded-lg transition-colors ${
+                className={`px-3 py-2 rounded-xl transition-colors ${
                   gameRunning
                     ? 'bg-amber-500 hover:bg-amber-400 text-slate-950'
                     : 'bg-emerald-600 hover:bg-emerald-500 text-white'
@@ -544,41 +544,41 @@ export default function Scoreboard() {
               >
                 {gameRunning ? <PauseIcon /> : <PlayIcon />}
               </button>
-              <button onClick={resetGameClock} className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700">
+              <button onClick={resetGameClock} className="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700">
                 <ResetIcon />
               </button>
             </div>
           </div>
 
           {/* Rotation clock */}
-          <div className={`flex items-center gap-2 bg-slate-900/90 border border-slate-700/80 rounded-xl px-3 py-1.5 transition-all ${
+          <div className={`flex items-center gap-3 bg-slate-900/90 border border-slate-700/80 rounded-2xl px-5 py-3 transition-all ${
             rotSecs === 0 ? 'alert-danger' : rotSecs <= 60 ? 'alert-warning' : ''
           }`}>
-            <span className="text-[10px] font-black uppercase tracking-wider text-amber-400 shrink-0">ROTAÇÃO</span>
+            <span className="text-xs font-black uppercase tracking-wider text-amber-400 shrink-0">ROTAÇÃO</span>
             <div
-              className="text-2xl font-black text-amber-300 leading-none"
+              className="text-4xl font-black text-amber-300 leading-none"
               style={{ fontVariantNumeric: 'tabular-nums' }}
             >
               {fmt(rotSecs)}
             </div>
             {rotSecs > 0 && rotSecs <= 60 && (
-              <span className="text-[10px] font-black uppercase px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 leading-none shrink-0">
+              <span className="text-xs font-black uppercase px-2 py-0.5 rounded-lg bg-amber-400 text-slate-950 leading-none shrink-0">
                 1MIN
               </span>
             )}
             {rotSecs === 0 && (
-              <span className="text-[10px] font-black uppercase px-1.5 py-0.5 rounded bg-rose-500 text-white leading-none shrink-0">
+              <span className="text-xs font-black uppercase px-2 py-0.5 rounded-lg bg-rose-500 text-white leading-none shrink-0">
                 TROCA!
               </span>
             )}
-            <div className="flex gap-1">
+            <div className="flex gap-1.5">
               <button
                 onClick={toggleRotClock}
-                className="px-2 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 transition-colors"
+                className="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 transition-colors"
               >
                 {rotRunning ? <PauseIcon /> : <PlayIcon />}
               </button>
-              <button onClick={resetRotClock} className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700">
+              <button onClick={resetRotClock} className="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700">
                 <ResetIcon />
               </button>
             </div>
@@ -590,7 +590,10 @@ export default function Scoreboard() {
       {/* ===== MAIN ===== */}
       <main className="flex-1 min-h-0 w-full grid grid-cols-2 gap-3 p-2 overflow-hidden">
         <section className="flex flex-col min-h-0 bg-slate-900/50 border border-amber-500/35 rounded-2xl p-1.5 overflow-hidden">
-          <div className="flex-1 min-h-0 flex flex-col gap-0.5 overflow-y-auto scrollbar-thin">
+          <div
+            className="flex-1 min-h-0 grid gap-1 overflow-y-auto scrollbar-thin"
+            style={{ gridTemplateRows: `repeat(${teamA.length}, minmax(0, 1fr))` }}
+          >
             {teamA.map((p) => (
               <PlayerCard
                 key={p.id}
@@ -603,7 +606,10 @@ export default function Scoreboard() {
           </div>
         </section>
         <section className="flex flex-col min-h-0 bg-slate-900/50 border border-sky-500/35 rounded-2xl p-1.5 overflow-hidden">
-          <div className="flex-1 min-h-0 flex flex-col gap-0.5 overflow-y-auto scrollbar-thin">
+          <div
+            className="flex-1 min-h-0 grid gap-1 overflow-y-auto scrollbar-thin"
+            style={{ gridTemplateRows: `repeat(${teamB.length}, minmax(0, 1fr))` }}
+          >
             {teamB.map((p) => (
               <PlayerCard
                 key={p.id}
