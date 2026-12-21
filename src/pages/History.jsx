@@ -279,6 +279,61 @@ function GameDetailModal({ game, players, onClose, onSave }) {
               )
             })}
           </div>
+
+          {/* Placar final */}
+          {game.matchStats != null && (
+            <div>
+              <p className="text-white/60 text-xs font-medium uppercase tracking-wide mb-2">Placar final</p>
+              <div className="flex items-center justify-center gap-8 bg-white/5 rounded-xl py-5">
+                <div className="text-center">
+                  <p className="text-accent text-xs font-black uppercase tracking-widest mb-1">Colete</p>
+                  <p className="text-accent font-black text-5xl" style={{ fontVariantNumeric: 'tabular-nums' }}>{game.matchStats.scoreA}</p>
+                </div>
+                <span className="text-white/20 font-black text-2xl">×</span>
+                <div className="text-center">
+                  <p className="text-blue-400 text-xs font-black uppercase tracking-widest mb-1">Sem Colete</p>
+                  <p className="text-blue-400 font-black text-5xl" style={{ fontVariantNumeric: 'tabular-nums' }}>{game.matchStats.scoreB}</p>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Pontuação por jogador */}
+          {game.matchStats != null && (
+            <div>
+              <p className="text-white/60 text-xs font-medium uppercase tracking-wide mb-2">Pontuação por jogador</p>
+              <div className="grid grid-cols-2 gap-3">
+                {[
+                  { stats: game.matchStats.coleteStats || [], label: 'Colete', color: 'text-accent', borderClass: 'border-accent/20', bgClass: 'bg-accent/5' },
+                  { stats: game.matchStats.semColeteStats || [], label: 'Sem Colete', color: 'text-blue-400', borderClass: 'border-blue-400/20', bgClass: 'bg-blue-400/5' },
+                ].map(({ stats, label, color, borderClass, bgClass }) => (
+                  <div key={label} className={`rounded-xl border ${borderClass} overflow-hidden`}>
+                    <div className={`px-3 py-2 ${bgClass} text-xs font-black uppercase tracking-wider ${color}`}>{label}</div>
+                    <table className="w-full text-left text-xs">
+                      <thead>
+                        <tr className="border-b border-white/5 text-white/30">
+                          <th className="px-3 py-1.5 font-medium">Atleta</th>
+                          <th className="px-2 py-1.5 font-medium text-center">2pts</th>
+                          <th className="px-2 py-1.5 font-medium text-center">3pts</th>
+                          <th className="px-2 py-1.5 font-medium text-right">Total</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-white/5">
+                        {stats.map((r) => (
+                          <tr key={r.id}>
+                            <td className="px-3 py-2 text-white font-medium">{r.name}</td>
+                            <td className="px-2 py-2 text-center text-white/40" style={{ fontVariantNumeric: 'tabular-nums' }}>{r.twoPts}</td>
+                            <td className="px-2 py-2 text-center text-white/40" style={{ fontVariantNumeric: 'tabular-nums' }}>{r.threePts}</td>
+                            <td className={`px-2 py-2 text-right font-black ${r.totalPts > 0 ? color : 'text-white/30'}`} style={{ fontVariantNumeric: 'tabular-nums' }}>{r.totalPts}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
 
         <div className="p-6 border-t border-white/10 flex gap-3 flex-shrink-0">
@@ -359,7 +414,10 @@ export default function History() {
                       })}
                     </p>
                     <p className="text-white/40 text-xs">
-                      {game.teamA.length + game.teamB.length} jogadores · C: {sumA.toFixed(1)} vs S: {sumB.toFixed(1)}
+                      {game.teamA.length + game.teamB.length} jogadores
+                      {game.matchStats != null
+                        ? ` · ${game.matchStats.scoreA} × ${game.matchStats.scoreB} pts`
+                        : ` · C: ${sumA.toFixed(1)} vs S: ${sumB.toFixed(1)}`}
                     </p>
                   </div>
                 </div>
@@ -395,7 +453,15 @@ export default function History() {
                     )}
                   </div>
 
-                  <span className="text-white/30">vs</span>
+                  {game.matchStats != null ? (
+                    <div className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white/5 border border-white/10">
+                      <span className="text-accent font-black text-sm tabular-nums">{game.matchStats.scoreA}</span>
+                      <span className="text-white/30 text-xs mx-0.5">×</span>
+                      <span className="text-blue-400 font-black text-sm tabular-nums">{game.matchStats.scoreB}</span>
+                    </div>
+                  ) : (
+                    <span className="text-white/30">vs</span>
+                  )}
 
                   <div className="flex -space-x-2">
                     {game.teamB.slice(0, 3).map((id) => {
