@@ -98,6 +98,16 @@ const PlayIcon = () => (
 const PauseIcon = () => (
   <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" /></svg>
 )
+const ExpandIcon = () => (
+  <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+    <path strokeLinecap="round" strokeLinejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-5h-4m4 0v4m0-4l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+  </svg>
+)
+const CompressIcon = () => (
+  <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+    <path strokeLinecap="round" strokeLinejoin="round" d="M9 9V4.5M9 9H4.5M9 9L3.75 3.75M9 15v4.5M9 15H4.5M9 15l-5.25 5.25M15 9h4.5M15 9V4.5M15 9l5.25-5.25M15 15h4.5M15 15v4.5m0-4.5l5.25 5.25" />
+  </svg>
+)
 
 export default function Scoreboard() {
   const navigate = useNavigate()
@@ -118,6 +128,28 @@ export default function Scoreboard() {
   )
 
   const [events, setEvents] = useState(() => openGame?.matchEvents || [])
+
+  // Fullscreen
+  const [isFullscreen, setIsFullscreen] = useState(false)
+  useEffect(() => {
+    const handler = () => setIsFullscreen(!!document.fullscreenElement)
+    document.addEventListener('fullscreenchange', handler)
+    return () => document.removeEventListener('fullscreenchange', handler)
+  }, [])
+
+  function toggleFullscreen() {
+    const el = document.documentElement
+    if (document.fullscreenElement) {
+      document.exitFullscreen?.()
+    } else if (el.requestFullscreen) {
+      el.requestFullscreen()
+    } else if (el.webkitRequestFullscreen) {
+      el.webkitRequestFullscreen()
+    } else {
+      // iOS Safari — fullscreen API not available in browser
+      showToast('No iPad: Safari → compartilhar → "Adicionar à Tela de Início"')
+    }
+  }
 
   // Game clock
   const [gameSecs, setGameSecs] = useState(GAME_INITIAL)
@@ -655,6 +687,15 @@ export default function Scoreboard() {
               </svg>
             )}
             Som
+          </button>
+
+          <button
+            onClick={toggleFullscreen}
+            title={isFullscreen ? 'Sair da tela cheia' : 'Tela cheia'}
+            className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 text-sm font-extrabold transition-colors"
+          >
+            {isFullscreen ? <CompressIcon /> : <ExpandIcon />}
+            {isFullscreen ? 'Sair' : 'Tela cheia'}
           </button>
 
           <button
