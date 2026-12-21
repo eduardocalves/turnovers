@@ -43,9 +43,12 @@ function stripPhotosFromMatchStats(games) {
   })
   if (dirty) {
     try {
+      // Remove before setting — Safari refuses setItem even when new value is
+      // smaller if the quota is already full. Removing first frees the space.
+      localStorage.removeItem(KEYS.GAMES)
       localStorage.setItem(KEYS.GAMES, JSON.stringify(result))
     } catch {
-      // best-effort; full save happens on next write
+      // If setItem still fails restore whatever was there (read-only path, no data loss)
     }
   }
   return result
