@@ -4,6 +4,7 @@ import PlayerCard from '../components/PlayerCard'
 import PlayerForm from '../components/PlayerForm'
 import TeamPreviewModal from '../components/TeamPreviewModal'
 import { divideTeams } from '../utils/divideTeams'
+import { getStorageUsage, purgeMatchEvents } from '../utils/storage'
 
 export default function Players() {
   const { players, games, addPlayer, updatePlayer, deletePlayer, togglePlayerSelection, deselectAllPlayers, addGame, importData } = useStore()
@@ -12,6 +13,7 @@ export default function Players() {
   const [preview, setPreview] = useState(null)
   const [attempt, setAttempt] = useState(0)
   const importRef = useRef()
+  const [storage, setStorage] = useState(() => getStorageUsage())
 
   const sortedPlayers = [...players].sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'))
   const selected = players.filter((p) => p.selectedForWeek)
@@ -56,6 +58,7 @@ export default function Players() {
         if (!Array.isArray(players) || !Array.isArray(games)) throw new Error()
         if (confirm(`Importar ${players.length} jogadores e ${games.length} partidas? Os dados atuais serão substituídos.`)) {
           importData(players, games)
+          setStorage(getStorageUsage())
         }
       } catch {
         alert('Arquivo inválido.')
@@ -63,6 +66,11 @@ export default function Players() {
       e.target.value = ''
     }
     reader.readAsText(file)
+  }
+
+  function handleFreeSpace() {
+    purgeMatchEvents()
+    setStorage(getStorageUsage())
   }
 
   function handleDivide() {
@@ -146,6 +154,37 @@ export default function Players() {
           </button>
         </div>
       </div>
+
+      {/* Storage warning banner */}
+      {storage.usedPercent >= 70 && (
+        <div className={`mb-6 p-4 rounded-xl flex items-center justify-between gap-4 ${
+          storage.usedPercent >= 90
+            ? 'bg-red-500/10 border border-red-500/30'
+            : 'bg-amber-400/10 border border-amber-400/30'
+        }`}>
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="text-xl flex-shrink-0">{storage.usedPercent >= 90 ? '🚨' : '⚠️'}</span>
+            <div className="min-w-0">
+              <p className={`text-sm font-bold ${storage.usedPercent >= 90 ? 'text-red-400' : 'text-amber-400'}`}>
+                Armazenamento alto: {storage.usedKB}KB usados
+              </p>
+              <p className="text-white/40 text-xs mt-0.5">
+                Libere espaço removendo os logs de eventos das partidas finalizadas (os placar e estatísticas são mantidos)
+              </p>
+            </div>
+          </div>
+          <button
+            onClick={handleFreeSpace}
+            className={`px-4 py-2 rounded-xl text-sm font-black flex-shrink-0 transition-colors ${
+              storage.usedPercent >= 90
+                ? 'bg-red-500 hover:bg-red-400 text-white'
+                : 'bg-amber-400 hover:bg-amber-300 text-slate-950'
+            }`}
+          >
+            Liberar espaço
+          </button>
+        </div>
+      )}
 
       {/* Info banner when not enough selected */}
       {selected.length > 0 && !canDivide && (

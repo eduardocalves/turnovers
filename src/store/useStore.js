@@ -66,9 +66,13 @@ const useStore = create((set, get) => ({
   },
 
   importData: (players, games) => {
-    set({ players, games })
+    // Strip matchEvents from finished games to save space — matchStats already has the final scores
+    const trimmedGames = games.map((g) =>
+      g.winner != null ? { ...g, matchEvents: [] } : g
+    )
+    set({ players, games: trimmedGames })
     savePlayers(players)
-    saveGames(games)
+    saveGames(trimmedGames)
   },
 
   getWinsPerPlayer: () => {

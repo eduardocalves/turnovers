@@ -103,6 +103,33 @@ export function getGames() {
   }
 }
 
+export function getStorageUsage() {
+  const used = storageUsedBytes()
+  const limit = 5 * 1024 * 1024
+  return {
+    usedKB: Math.round(used / 1024),
+    usedPercent: Math.min(100, Math.round((used / limit) * 100)),
+  }
+}
+
+export function purgeMatchEvents() {
+  try {
+    const raw = localStorage.getItem(KEYS.GAMES)
+    if (!raw) return 0
+    const games = JSON.parse(raw)
+    const trimmed = games.map((g) =>
+      g.winner != null ? { ...g, matchEvents: [] } : g
+    )
+    const trimmedStr = JSON.stringify(trimmed)
+    const freedKB = Math.max(0, Math.round((raw.length - trimmedStr.length) * 2 / 1024))
+    localStorage.removeItem(KEYS.GAMES)
+    localStorage.setItem(KEYS.GAMES, trimmedStr)
+    return freedKB
+  } catch {
+    return 0
+  }
+}
+
 export function saveGames(games) {
   try {
     localStorage.setItem(KEYS.GAMES, JSON.stringify(games))
