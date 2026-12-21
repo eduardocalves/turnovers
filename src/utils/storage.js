@@ -11,11 +11,36 @@ export function getPlayers() {
   }
 }
 
+function freeUpSpace() {
+  try {
+    const rawGames = localStorage.getItem(KEYS.GAMES)
+    if (!rawGames) return false
+    const games = JSON.parse(rawGames)
+    // Strip matchEvents from finished games — they aren't needed after the game ends
+    const trimmed = games.map((g) =>
+      g.winner != null ? { ...g, matchEvents: [] } : g
+    )
+    const trimmedStr = JSON.stringify(trimmed)
+    if (trimmedStr.length >= rawGames.length) return false
+    localStorage.removeItem(KEYS.GAMES)
+    localStorage.setItem(KEYS.GAMES, trimmedStr)
+    return true
+  } catch {
+    return false
+  }
+}
+
 export function savePlayers(players) {
   try {
     localStorage.setItem(KEYS.PLAYERS, JSON.stringify(players))
   } catch (e) {
     if (e.name === 'QuotaExceededError') {
+      if (freeUpSpace()) {
+        try {
+          localStorage.setItem(KEYS.PLAYERS, JSON.stringify(players))
+          return
+        } catch {}
+      }
       alert('Armazenamento cheio. Tente remover fotos de alguns jogadores.')
     }
   }
