@@ -79,10 +79,25 @@ function stripPhotosFromMatchStats(games) {
   return result
 }
 
+function storageUsedBytes() {
+  let total = 0
+  try {
+    for (const key of Object.keys(localStorage)) {
+      total += (key.length + (localStorage[key] || '').length) * 2
+    }
+  } catch {}
+  return total
+}
+
 export function getGames() {
   try {
     const games = JSON.parse(localStorage.getItem(KEYS.GAMES) || '[]')
-    return stripPhotosFromMatchStats(games)
+    const cleaned = stripPhotosFromMatchStats(games)
+    // Proactively free matchEvents from finished games when storage is above 4 MB
+    if (storageUsedBytes() > 4 * 1024 * 1024) {
+      freeUpSpace()
+    }
+    return cleaned
   } catch {
     return []
   }
