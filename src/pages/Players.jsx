@@ -126,6 +126,15 @@ export default function Players() {
             Importar
           </button>
           <input ref={importRef} type="file" accept=".json" onChange={handleImport} className="hidden" />
+          {games.length > 0 && (
+            <button
+              onClick={handleFreeSpace}
+              title={`Armazenamento: ${storage.usedKB}KB`}
+              className="px-5 py-2.5 rounded-full border border-black/20 text-secondary text-sm font-semibold hover:bg-black/5 transition-colors"
+            >
+              Liberar espaço
+            </button>
+          )}
           {selected.length > 0 && (
             <button
               onClick={deselectAllPlayers}
