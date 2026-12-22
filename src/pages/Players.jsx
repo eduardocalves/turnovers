@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react'
+import { useState, useRef, useMemo } from 'react'
 import useStore from '../store/useStore'
 import PlayerCard from '../components/PlayerCard'
 import PlayerForm from '../components/PlayerForm'
@@ -18,6 +18,25 @@ export default function Players() {
 
   const sortedPlayers = [...players].sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'))
   const selected = players.filter((p) => p.selectedForWeek)
+  const [showAbsent, setShowAbsent] = useState(false)
+
+  const sortedGames = useMemo(() => [...games].sort((a, b) => a.id - b.id), [games])
+
+  const { activePlayers, absentPlayers } = useMemo(() => {
+    const active = []
+    const absent = []
+    sortedPlayers.forEach((p) => {
+      let count = 0
+      for (let i = sortedGames.length - 1; i >= 0; i--) {
+        const g = sortedGames[i]
+        if (!g.teamA.includes(p.id) && !g.teamB.includes(p.id)) count++
+        else break
+      }
+      if (count >= 10) absent.push(p)
+      else active.push(p)
+    })
+    return { activePlayers: active, absentPlayers: absent }
+  }, [sortedPlayers, sortedGames])
 
   function handleSave(form) {
     if (editPlayer) {
@@ -221,9 +240,9 @@ export default function Players() {
         </div>
       )}
 
-      {/* Grid */}
+      {/* Active players grid */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
-        {sortedPlayers.map((p) => (
+        {activePlayers.map((p) => (
           <PlayerCard
             key={p.id}
             player={p}
@@ -233,6 +252,43 @@ export default function Players() {
           />
         ))}
       </div>
+
+      {/* Absent players group */}
+      {absentPlayers.length > 0 && (
+        <div className="mt-8">
+          <button
+            onClick={() => setShowAbsent((v) => !v)}
+            className="w-full flex items-center gap-3 py-3 px-4 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/8 transition-colors text-left"
+          >
+            <span className="text-lg">😴</span>
+            <div className="flex-1">
+              <span className="text-white/60 font-bold text-sm">
+                Jogadores ausentes há 10+ partidas
+              </span>
+              <span className="ml-2 text-xs font-black px-2 py-0.5 rounded-full bg-red-500/20 text-red-400">
+                {absentPlayers.length}
+              </span>
+            </div>
+            <span className="text-white/30 text-sm font-bold transition-transform duration-200" style={{ transform: showAbsent ? 'rotate(180deg)' : 'rotate(0deg)' }}>
+              ▼
+            </span>
+          </button>
+
+          {showAbsent && (
+            <div className="mt-3 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+              {absentPlayers.map((p) => (
+                <PlayerCard
+                  key={p.id}
+                  player={p}
+                  onEdit={handleEdit}
+                  onDelete={handleDelete}
+                  onToggleSelect={togglePlayerSelection}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Modals */}
       {showForm && (
