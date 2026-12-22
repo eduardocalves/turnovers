@@ -103,6 +103,41 @@ export function getGames() {
   }
 }
 
+export async function recompressPlayerPhotos() {
+  try {
+    const raw = localStorage.getItem(KEYS.PLAYERS)
+    if (!raw) return 0
+    const players = JSON.parse(raw)
+    const MAX = 128
+    const QUALITY = 0.65
+
+    const recompressed = await Promise.all(players.map((p) => {
+      if (!p.photo) return Promise.resolve(p)
+      // Skip if already small (< ~18KB base64 ≈ 128px JPEG)
+      if (p.photo.length < 25000) return Promise.resolve(p)
+      return new Promise((resolve) => {
+        const img = new Image()
+        img.onload = () => {
+          const scale = Math.min(MAX / img.width, MAX / img.height, 1)
+          const canvas = document.createElement('canvas')
+          canvas.width = Math.round(img.width * scale)
+          canvas.height = Math.round(img.height * scale)
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height)
+          resolve({ ...p, photo: canvas.toDataURL('image/jpeg', QUALITY) })
+        }
+        img.onerror = () => resolve(p)
+        img.src = p.photo
+      })
+    }))
+
+    localStorage.removeItem(KEYS.PLAYERS)
+    localStorage.setItem(KEYS.PLAYERS, JSON.stringify(recompressed))
+    return recompressed
+  } catch {
+    return null
+  }
+}
+
 export function getStorageUsage() {
   const used = storageUsedBytes()
   const limit = 5 * 1024 * 1024

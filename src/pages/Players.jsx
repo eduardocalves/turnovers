@@ -4,7 +4,7 @@ import PlayerCard from '../components/PlayerCard'
 import PlayerForm from '../components/PlayerForm'
 import TeamPreviewModal from '../components/TeamPreviewModal'
 import { divideTeams } from '../utils/divideTeams'
-import { getStorageUsage, purgeMatchEvents } from '../utils/storage'
+import { getStorageUsage, purgeMatchEvents, recompressPlayerPhotos } from '../utils/storage'
 
 export default function Players() {
   const { players, games, addPlayer, updatePlayer, deletePlayer, togglePlayerSelection, deselectAllPlayers, addGame, importData } = useStore()
@@ -14,6 +14,7 @@ export default function Players() {
   const [attempt, setAttempt] = useState(0)
   const importRef = useRef()
   const [storage, setStorage] = useState(() => getStorageUsage())
+  const [freeing, setFreeing] = useState(false)
 
   const sortedPlayers = [...players].sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'))
   const selected = players.filter((p) => p.selectedForWeek)
@@ -68,9 +69,15 @@ export default function Players() {
     reader.readAsText(file)
   }
 
-  function handleFreeSpace() {
+  async function handleFreeSpace() {
+    setFreeing(true)
     purgeMatchEvents()
+    const recompressed = await recompressPlayerPhotos()
+    if (recompressed) {
+      useStore.setState({ players: recompressed })
+    }
     setStorage(getStorageUsage())
+    setFreeing(false)
   }
 
   function handleDivide() {
@@ -129,10 +136,11 @@ export default function Players() {
           {games.length > 0 && (
             <button
               onClick={handleFreeSpace}
+              disabled={freeing}
               title={`Armazenamento: ${storage.usedKB}KB`}
-              className="px-5 py-2.5 rounded-full border border-black/20 text-secondary text-sm font-semibold hover:bg-black/5 transition-colors"
+              className="px-5 py-2.5 rounded-full border border-black/20 text-secondary text-sm font-semibold hover:bg-black/5 transition-colors disabled:opacity-50"
             >
-              Liberar espaço
+              {freeing ? 'Liberando…' : 'Liberar espaço'}
             </button>
           )}
           {selected.length > 0 && (
