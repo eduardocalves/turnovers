@@ -262,7 +262,7 @@ export default function Players() {
           >
             <span className="text-lg">😴</span>
             <div className="flex-1">
-              <span className="text-white/60 font-bold text-sm">
+              <span className="text-red-400 font-bold text-sm">
                 Jogadores ausentes há 10+ partidas
               </span>
               <span className="ml-2 text-xs font-black px-2 py-0.5 rounded-full bg-red-500/20 text-red-400">
