@@ -141,13 +141,13 @@ export default function Players() {
         <div className="flex gap-3">
           <button
             onClick={handleExport}
-            className="px-5 py-2.5 rounded-full border border-black/20 text-secondary text-sm font-semibold hover:bg-black/5 transition-colors"
+            className="px-5 py-2.5 rounded-full border border-white/15 text-secondary text-sm font-semibold hover:text-primary hover:bg-white/5 transition-colors"
           >
             Exportar
           </button>
           <button
             onClick={() => importRef.current?.click()}
-            className="px-5 py-2.5 rounded-full border border-black/20 text-secondary text-sm font-semibold hover:bg-black/5 transition-colors"
+            className="px-5 py-2.5 rounded-full border border-white/15 text-secondary text-sm font-semibold hover:text-primary hover:bg-white/5 transition-colors"
           >
             Importar
           </button>
@@ -157,7 +157,7 @@ export default function Players() {
               onClick={handleFreeSpace}
               disabled={freeing}
               title={`Armazenamento: ${storage.usedKB}KB`}
-              className="px-5 py-2.5 rounded-full border border-black/20 text-secondary text-sm font-semibold hover:bg-black/5 transition-colors disabled:opacity-50"
+              className="px-5 py-2.5 rounded-full border border-white/15 text-secondary text-sm font-semibold hover:text-primary hover:bg-white/5 transition-colors disabled:opacity-50"
             >
               {freeing ? 'Liberando…' : 'Liberar espaço'}
             </button>
@@ -165,14 +165,14 @@ export default function Players() {
           {selected.length > 0 && (
             <button
               onClick={deselectAllPlayers}
-              className="px-5 py-2.5 rounded-full border border-black/20 text-secondary text-sm font-semibold hover:bg-black/5 transition-colors"
+              className="px-5 py-2.5 rounded-full border border-white/15 text-secondary text-sm font-semibold hover:text-primary hover:bg-white/5 transition-colors"
             >
               Desmarcar todos
             </button>
           )}
           <button
             onClick={() => { setEditPlayer(null); setShowForm(true) }}
-            className="px-5 py-2.5 rounded-full bg-primary text-white text-sm font-semibold hover:bg-black/80 transition-colors"
+            className="px-5 py-2.5 rounded-full bg-white/10 text-primary text-sm font-semibold border border-white/20 hover:bg-white/15 transition-colors"
           >
             + Jogador
           </button>
@@ -182,7 +182,7 @@ export default function Players() {
             className={`px-5 py-2.5 rounded-full text-sm font-black transition-all ${
               canDivide
                 ? 'bg-accent text-primary hover:bg-accent-dark'
-                : 'bg-black/10 text-secondary cursor-not-allowed'
+                : 'bg-white/5 text-secondary cursor-not-allowed'
             }`}
             title={!canDivide ? 'Selecione entre 10 e 14 jogadores' : ''}
           >

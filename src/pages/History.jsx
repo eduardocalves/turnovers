@@ -52,11 +52,11 @@ async function exportTeamsImage(teamAIds, teamBIds, getPlayer, gameDate) {
   ctx.scale(scale, scale)
 
   // Canvas background
-  ctx.fillStyle = '#EEEDE9'
+  ctx.fillStyle = '#07090F'
   ctx.fillRect(0, 0, W, H)
 
   // Card
-  fillRoundRect(ctx, OUT, OUT, W - OUT * 2, H - OUT * 2, 16, '#1C1C1C')
+  fillRoundRect(ctx, OUT, OUT, W - OUT * 2, H - OUT * 2, 16, '#111318')
 
   // Title
   ctx.fillStyle = '#ffffff'
@@ -73,7 +73,7 @@ async function exportTeamsImage(teamAIds, teamBIds, getPlayer, gameDate) {
   ctx.fillText(dateStr, W / 2, OUT + 64)
 
   // Divider below header text
-  ctx.strokeStyle = '#2E2E2E'
+  ctx.strokeStyle = '#1E222E'
   ctx.lineWidth = 1
   ctx.beginPath()
   ctx.moveTo(OUT + INN, OUT + 78)
@@ -83,13 +83,13 @@ async function exportTeamsImage(teamAIds, teamBIds, getPlayer, gameDate) {
   // Column headers
   ctx.font = 'bold 13px Inter, system-ui, sans-serif'
   ctx.textAlign = 'left'
-  ctx.fillStyle = '#3DDC6E'
+  ctx.fillStyle = '#FF6B2B'
   ctx.fillText('TIME COM COLETE', COL_X_A, OUT + 102)
   ctx.fillStyle = '#60a5fa'
   ctx.fillText('TIME SEM COLETE', COL_X_B, OUT + 102)
 
   // Divider below column headers
-  ctx.strokeStyle = '#2E2E2E'
+  ctx.strokeStyle = '#1E222E'
   ctx.lineWidth = 1
   ctx.beginPath()
   ctx.moveTo(OUT + INN, OUT + 114)
